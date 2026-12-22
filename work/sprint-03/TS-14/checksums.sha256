@@ -1,0 +1,3 @@
+6d4878af6c8c78359a23bed7c3f2f411cf42b89e9b057cbdbb8580c2c03835ca  nginx/default.conf
+3c0c357ce4254a2668ccd20acf9c173d9a927e2b3daa80a13d87a604a1da92f0  compose.yaml
+9119ae664f62b4d01fbefd93b66571cd93249ff05d17e378180fbb039abb08dc  app/server.mjs
