@@ -20,11 +20,13 @@
 | Этап | Состояние db и подтверждение | Health | Tickets |
 |---|---|---|---|
 | До, доступна | `Up (healthy)` (`pm01-lab-db-1`, `postgres:16-alpine`, `5432/tcp`) | `200 OK` (`889 ms`, `database: "connected"`) | `200 OK` (`975 ms`, `count: 3`) |
-| До, остановлена | `Exited (0)` после `docker compose stop db` | `502 Bad Gateway` (`198 ms`) | `502 Bad Gateway` (`3.32 s`) |
+| До, остановлена | `Exited (0)` после `docker compose stop db` | `200 OK` (`156 ms`, `database: "connected"`) | `500 Internal Server Error` (`304 ms`, `{"error": "Ошибка сервера"}`) |
 | До, восстановлена | `Up (healthy)` после `docker compose up -d db` | `200 OK` | `200 OK` |
 | После, доступна | `Up (healthy)` (`pm01-lab-db-1`, `5432/tcp`) | `200 OK` (`765 ms`, `database: "connected"`) | `200 OK` (`396 ms`, `count: 3`) |
-| После, остановлена | `Exited (0)` после `docker compose stop db` | `500 Internal Server Error` (`240 ms`, `{"error": "Ошибка сервера"}`) | `500 Internal Server Error` (`370 ms`, `{"error": "Ошибка сервера"}`) |
-| После, восстановлена | `Up (healthy)` после `docker compose up -d db` | `200 OK` (`241 ms`, `database: "connected"`) | `200 OK` (`383 ms`, `count: 3`) |
+| После, остановлена | `Exited (0)` после `docker compose stop db` | `502 Bad Gateway` (`198 ms`) | `502 Bad Gateway` (`3.32 s`) |
+| После, восстановлена | `Up (healthy)` (`pm01-lab-db-1`, `5432/tcp`) | `200 OK` (`241 ms`, `database: "connected"`) | `200 OK` (`383 ms`, `count: 3`) |
+
+HTTP-запросы после возврата к рабочему состоянию при доступной БД возвращают ожидаемые статусы (`200` для `/api/health`, `/api/tickets` и `/s3-audit/sample.txt`; `403 Forbidden` для `/s3-audit/` вместо прежнего `200` со списком файлов). При остановленной БД поведение изменилось: в «сломанном» состоянии проверка БД (`SELECT 1`) в `app/server.mjs` была удалена, поэтому `/api/health` возвращал `200`, а `/api/tickets` - `500`. После восстановления эталонного состояния из `$trusted` проверка `SELECT 1` вернулась, и при недоступной БД оба эндпоинта (`/api/health` и `/api/tickets`) возвращают ошибку `502`.
 
 ## 3. Журнал
 - Команды поиска: `docker compose logs --since 15m nginx`
